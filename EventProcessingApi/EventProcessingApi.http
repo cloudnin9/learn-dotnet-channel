@@ -1,0 +1,383 @@
+@EventProcessingApi_HostAddress = http://localhost:5227
+
+###############################################################################
+# Event Processing API Test Requests
+###############################################################################
+#
+# HTTP REQUEST CONTEXT TRACKING:
+# The API automatically captures and stores HTTP request context for every event:
+#   - TraceId: W3C trace identifier for distributed tracing correlation
+#   - ClientIpAddress: Source IP address of the request
+#   - UserAgent: Client user agent string (browser, app, tool, etc.)
+#   - RequestPath: API endpoint that received the event
+#
+# This context is:
+#   1. Stored in the database with each event
+#   2. Included in ALL log scopes during background processing
+#   3. Useful for debugging, auditing, and distributed tracing
+#
+# You can customize the User-Agent header in requests below to test tracking.
+#
+# PAYLOAD STRUCTURE:
+# All events now require a strongly-typed payload with Email and Mobile fields:
+#   - Email: Valid email address (max 255 characters)
+#   - Mobile: Valid phone number (max 20 characters)
+###############################################################################
+
+### 1. Simple User Registration Event
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "UserRegistered",
+  "payload": {
+    "email": "john.doe@example.com",
+    "mobile": "+1-555-123-4567"
+  }
+}
+
+### 2. Order Placed Event (E-commerce)
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "OrderPlaced",
+  "payload": {
+    "email": "customer@example.com",
+    "mobile": "+1-555-987-6543"
+  }
+}
+
+### 3. Payment Processed Event
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "PaymentProcessed",
+  "payload": {
+    "email": "billing@example.com",
+    "mobile": "+1-555-234-5678"
+  }
+}
+
+### 4. Inventory Updated Event
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "InventoryUpdated",
+  "payload": {
+    "email": "warehouse@example.com",
+    "mobile": "+1-555-345-6789"
+  }
+}
+
+### 5. Email Notification Event
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "EmailNotification",
+  "payload": {
+    "email": "notifications@example.com",
+    "mobile": "+1-555-456-7890"
+  }
+}
+
+### 6. User Activity Event (Analytics)
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "UserActivity",
+  "payload": {
+    "email": "analytics@example.com",
+    "mobile": "+1-555-567-8901"
+  }
+}
+
+### 7. System Alert Event
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "SystemAlert",
+  "payload": {
+    "email": "alerts@example.com",
+    "mobile": "+1-555-678-9012"
+  }
+}
+
+### 8. Webhook Event (External Integration)
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "WebhookReceived",
+  "payload": {
+    "email": "webhooks@example.com",
+    "mobile": "+1-555-789-0123"
+  }
+}
+
+### 9. Batch Processing Event
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "BatchProcessing",
+  "payload": {
+    "email": "batch@example.com",
+    "mobile": "+1-555-890-1234"
+  }
+}
+
+### 13. Get Event Status (Not Implemented - Returns 501)
+GET {{EventProcessingApi_HostAddress}}/api/events/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+### 14. Get Event Status (Valid ID - Returns 200)
+GET {{EventProcessingApi_HostAddress}}/api/events/658565ee-1c86-4143-8784-ef31bfd56b3f
+Accept: application/json
+
+###############################################################################
+# Load Testing - Send Multiple Events Rapidly
+###############################################################################
+
+### Send 5 Events in Sequence
+# You can run this section multiple times to test throughput
+
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "LoadTest",
+  "payload": {
+    "email": "loadtest1@example.com",
+    "mobile": "+1-555-111-1111"
+  }
+}
+
+###
+
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "LoadTest",
+  "payload": {
+    "email": "loadtest2@example.com",
+    "mobile": "+1-555-222-2222"
+  }
+}
+
+###
+
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "LoadTest",
+  "payload": {
+    "email": "loadtest3@example.com",
+    "mobile": "+1-555-333-3333"
+  }
+}
+
+###
+
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "LoadTest",
+  "payload": {
+    "email": "loadtest4@example.com",
+    "mobile": "+1-555-444-4444"
+  }
+}
+
+###
+
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "LoadTest",
+  "payload": {
+    "email": "loadtest5@example.com",
+    "mobile": "+1-555-555-5555"
+  }
+}
+
+###############################################################################
+# Validation Tests - Should Return 400 Bad Request
+###############################################################################
+
+### Missing EventType (Should Fail)
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "payload": {
+    "email": "test@example.com",
+    "mobile": "+1-555-999-9999"
+  }
+}
+
+### Missing Payload (Should Fail)
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "TestEvent"
+}
+
+### EventType Too Long (Should Fail - Max 200 chars)
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "ThisEventTypeIsWayTooLongAndExceedsTheMaximumAllowedLengthOf200CharactersWhichShouldCauseAValidationErrorWhenWeAttemptToPostItToTheAPIBecauseItViolatesTheMaxLengthAttributeOnTheEventTypePropertyInTheEventRequestModel",
+  "payload": {
+    "email": "test@example.com",
+    "mobile": "+1-555-999-9999"
+  }
+}
+
+### Missing Email (Should Fail)
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "TestEvent",
+  "payload": {
+    "mobile": "+1-555-999-9999"
+  }
+}
+
+### Missing Mobile (Should Fail)
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "TestEvent",
+  "payload": {
+    "email": "test@example.com"
+  }
+}
+
+### Invalid Email Format (Should Fail)
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "TestEvent",
+  "payload": {
+    "email": "not-an-email",
+    "mobile": "+1-555-999-9999"
+  }
+}
+
+### Invalid Phone Format (Should Fail)
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+
+{
+  "eventType": "TestEvent",
+  "payload": {
+    "email": "test@example.com",
+    "mobile": "not-a-phone"
+  }
+}
+
+###############################################################################
+# HTTP Context Tracking Tests
+###############################################################################
+# These examples demonstrate the automatic HTTP request context capture.
+# Each request uses a different User-Agent to show how the context is tracked.
+# After running these, check the logs or database to see:
+#   - Different TraceId values for each request
+#   - ClientIpAddress (127.0.0.1 for localhost)
+#   - Custom User-Agent values
+#   - RequestPath (/api/events)
+###############################################################################
+
+### Request from Mobile App
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+User-Agent: MyMobileApp/2.1.0 (iOS; iPhone 14 Pro)
+
+{
+  "eventType": "MobileAppEvent",
+  "payload": {
+    "email": "mobileuser@example.com",
+    "mobile": "+1-555-100-0001"
+  }
+}
+
+### Request from Web Browser
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0
+
+{
+  "eventType": "WebBrowserEvent",
+  "payload": {
+    "email": "webuser@example.com",
+    "mobile": "+1-555-100-0002"
+  }
+}
+
+### Request from Backend Service
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+User-Agent: OrderService/1.0.0 (.NET 9.0)
+
+{
+  "eventType": "ServiceToServiceEvent",
+  "payload": {
+    "email": "service@example.com",
+    "mobile": "+1-555-100-0003"
+  }
+}
+
+### Request from IoT Device
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+User-Agent: SmartThermostat/3.2 (Model-X100)
+
+{
+  "eventType": "IoTDeviceEvent",
+  "payload": {
+    "email": "iot@example.com",
+    "mobile": "+1-555-100-0004"
+  }
+}
+
+### Request from CLI Tool
+POST {{EventProcessingApi_HostAddress}}/api/events
+Content-Type: application/json
+User-Agent: event-cli/0.5.0 (linux-x64)
+
+{
+  "eventType": "CLIToolEvent",
+  "payload": {
+    "email": "developer@example.com",
+    "mobile": "+1-555-100-0005"
+  }
+}
+
+###############################################################################
+# Query Event to See Captured Context
+###############################################################################
+# After creating events above, use GET to retrieve them and see the captured
+# HTTP context in the response (TraceId, ClientIpAddress, UserAgent, etc.)
+###############################################################################
+
+### Get Event Status - Replace with actual Event ID from POST response
+GET {{EventProcessingApi_HostAddress}}/api/events/3627a01f-d267-42c6-819f-d960bbf86c3c
+Accept: application/json
+
+###
+
